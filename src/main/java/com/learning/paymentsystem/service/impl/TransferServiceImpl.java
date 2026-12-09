@@ -7,6 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.learning.paymentsystem.dto.PaymentCompletedEvent;
 import com.learning.paymentsystem.dto.TransferRequest;
+import com.learning.paymentsystem.exception.AccountNotFoundException;
+import com.learning.paymentsystem.exception.IdempotencyConflictException;
+import com.learning.paymentsystem.exception.InsufficientBalanceException;
+import com.learning.paymentsystem.exception.InvalidTransferException;
 import com.learning.paymentsystem.model.Account;
 import com.learning.paymentsystem.model.OutboxEvent;
 import com.learning.paymentsystem.model.Transaction;
@@ -26,8 +30,7 @@ public class TransferServiceImpl implements TransferService {
 	private ObjectMapper objectMapper;
 
 	public TransferServiceImpl(AccountRepository accountRepository, TransactionRepository transactionRepository,
-			 OutboxEventRepository outboxEventRepository,
-			ObjectMapper objectMapper) {
+			OutboxEventRepository outboxEventRepository, ObjectMapper objectMapper) {
 		this.accountRepo = accountRepository;
 		this.transactionRepo = transactionRepository;
 		this.outboxEventRepository = outboxEventRepository;
@@ -39,7 +42,7 @@ public class TransferServiceImpl implements TransferService {
 	public Transaction transfer(TransferRequest request, String idempotencyKey) {
 		// TODO Auto-generated method stub
 		if (request.getSenderAccountId().equals(request.getReceiverAccountId())) {
-			throw new IllegalArgumentException("Sender and Receiver cannot be the same account");
+			throw new InvalidTransferException("Sender and Receiver cannot be the same account");
 		}
 
 		Transaction existingTransaction = transactionRepo.findByIdempotencyKey(idempotencyKey).orElse(null);
@@ -57,13 +60,13 @@ public class TransferServiceImpl implements TransferService {
 		Account firstAccount = accountRepo.findByIdForUpdate(firstId);
 
 		if (firstAccount == null) {
-			throw new RuntimeException("Account not found: " + firstId);
+			throw new AccountNotFoundException("Account not found: " + firstId);
 		}
 
 		Account secondAccount = accountRepo.findByIdForUpdate(secondId);
 
 		if (secondAccount == null) {
-			throw new RuntimeException("Account not found: " + secondId);
+			throw new AccountNotFoundException("Account not found: " + secondId);
 		}
 
 		Account sender = firstAccount.getId().equals(request.getSenderAccountId()) ? firstAccount : secondAccount;
@@ -78,7 +81,7 @@ public class TransferServiceImpl implements TransferService {
 		BigDecimal amount = request.getAmount();
 
 		if (sender.getBalance().compareTo(amount) < 0) {
-			throw new RuntimeException("Insufficent balance");
+			throw new InsufficientBalanceException("Insufficent balance");
 		}
 
 		sender.setBalance(sender.getBalance().subtract(amount));
@@ -101,7 +104,7 @@ public class TransferServiceImpl implements TransferService {
 				&& transaction.getAmount().compareTo(request.getAmount()) == 0;
 
 		if (!sameRequest) {
-			throw new IllegalArgumentException("Idempotency key was already used for a different request");
+			throw new IdempotencyConflictException("Idempotency key was already used for a different request");
 		}
 		return transaction;
 	}

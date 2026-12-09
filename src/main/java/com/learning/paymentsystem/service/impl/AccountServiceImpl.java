@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
+import com.learning.paymentsystem.exception.AccountNotFoundException;
 import com.learning.paymentsystem.model.Account;
 import com.learning.paymentsystem.repository.AccountRepository;
 import com.learning.paymentsystem.service.AccountService;
@@ -30,7 +31,9 @@ public class AccountServiceImpl implements AccountService{
 	@Override
 	public Account getAccoundById(Long id) {
 		// TODO Auto-generated method stub
-		return accountRepo.findById(id).orElse(null);
+		return accountRepo.findById(id).orElseThrow(() ->
+        new AccountNotFoundException("Account not found with ID: " + id)
+    );
 	}
 	
 }
