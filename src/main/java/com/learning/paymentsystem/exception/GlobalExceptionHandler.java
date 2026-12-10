@@ -1,10 +1,10 @@
 package com.learning.paymentsystem.exception;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -64,8 +64,31 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
 	}
 	
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ApiErrorResponse> handleValidationException(
+	        MethodArgumentNotValidException exception) {
+
+	    String errorMessage = exception.getBindingResult()
+	            .getFieldErrors()
+	            .stream()
+	            .map(error -> error.getField() + ": " + error.getDefaultMessage())
+	            .findFirst()
+	            .orElse("Invalid request");
+
+	    ApiErrorResponse response = new ApiErrorResponse(
+	            LocalDateTime.now(),
+	            HttpStatus.BAD_REQUEST.value(),
+	            "Bad Request",
+	            errorMessage
+	    );
+
+	    return ResponseEntity
+	            .status(HttpStatus.BAD_REQUEST)
+	            .body(response);
+	}
+	
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<ApiErrorResponse> handleUnexcpectedException(Exception exception){
+	public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception exception){
 		ApiErrorResponse response=new ApiErrorResponse(LocalDateTime.now(),
 				HttpStatus.INTERNAL_SERVER_ERROR.value(),
 				"Internal Server Error",

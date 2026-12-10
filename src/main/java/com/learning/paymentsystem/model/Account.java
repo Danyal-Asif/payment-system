@@ -16,19 +16,19 @@ public class Account {
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private Long Id;
 	@Column(nullable=false)
-	private String accoundHolderName;
+	private String accountHolderName;
 	@Column(nullable=false,precision=19,scale=2)
 	private BigDecimal balance;
 	
 	protected Account() {}
-	public Account(Long Id, String accoundHolderName, BigDecimal balance) {
+	public Account(Long Id, String accountHolderName, BigDecimal balance) {
 		this.Id = Id;
-		this.accoundHolderName = accoundHolderName;
+		this.accountHolderName = accountHolderName;
 		this.balance = balance;
 	}
 	
 	public Account(String accountHolderName,BigDecimal balance) {
-		this.accoundHolderName=accountHolderName;
+		this.accountHolderName=accountHolderName;
 		this.balance=balance;
 	}
 	
@@ -38,11 +38,11 @@ public class Account {
 	public void setId(Long Id) {
 		this.Id = Id;
 	}
-	public String getAccoundHolderName() {
-		return accoundHolderName;
+	public String getAccountHolderName() {
+		return accountHolderName;
 	}
-	public void setAccoundHolderName(String accoundHolderName) {
-		this.accoundHolderName = accoundHolderName;
+	public void setAccountHolderName(String accountHolderName) {
+		this.accountHolderName = accountHolderName;
 	}
 	public BigDecimal getBalance() {
 		return balance;
